@@ -15,7 +15,7 @@ Convert `.drawio` files to PNG/SVG images for embedding in PPTs, documents, or s
 - Multiple format support (PNG, SVG, PDF)
 
 ```bash
-npx skills add your-username/agent-skills --skill drawio-to-png
+npx skills add SakuraWh/agent-skills --skill drawio-to-png
 ```
 
 ### batch-generate-flowcharts
@@ -29,7 +29,7 @@ Generate multiple flowcharts/diagrams at once from a directory of requirement fi
 - Support multiple diagram types (flowchart, swimlane, architecture, comparison)
 
 ```bash
-npx skills add your-username/agent-skills --skill batch-generate-flowcharts
+npx skills add SakuraWh/agent-skills --skill batch-generate-flowcharts
 ```
 
 ### pptx-presentation-builder
@@ -43,7 +43,7 @@ Build professional PPTX presentations with flowchart support.
 - Multiple slide types
 
 ```bash
-npx skills add your-username/agent-skills --skill pptx-presentation-builder
+npx skills add SakuraWh/agent-skills --skill pptx-presentation-builder
 ```
 
 ## Installation
@@ -51,13 +51,13 @@ npx skills add your-username/agent-skills --skill pptx-presentation-builder
 Install all skills:
 
 ```bash
-npx skills add your-username/agent-skills
+npx skills add SakuraWh/agent-skills
 ```
 
 Install specific skill:
 
 ```bash
-npx skills add your-username/agent-skills --skill drawio-to-png
+npx skills add SakuraWh/agent-skills --skill drawio-to-png
 ```
 
 ## Requirements
