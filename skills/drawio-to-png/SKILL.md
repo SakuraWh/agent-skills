@@ -46,23 +46,94 @@ digraph drawio_convert {
 }
 ```
 
-## Installation Check
+## Configuration
 
-首先检查 draw.io 桌面版是否安装：
+**重要**：draw.io 安装路径因电脑而异，需要动态检测或用户提供。
+
+## Installation Check & Auto-Detection
+
+### 步骤 1: 自动检测安装路径
+
+按以下优先级自动检测：
 
 ```bash
-# Windows
-where drawio 2>/dev/null
-ls "/c/Program Files/draw.io/draw.io.exe" 2>/dev/null
+# Windows 常见安装路径
+paths=(
+  "/c/Program Files/draw.io/draw.io.exe"
+  "/c/Program Files (x86)/draw.io/draw.io.exe"
+  "$LOCALAPPDATA/Programs/draw.io/draw.io.exe"
+  "/d/Programs/drawio/draw.io/draw.io.exe"
+  "/d/draw.io/draw.io.exe"
+)
+
+for p in "${paths[@]}"; do
+  if [ -f "$p" ]; then
+    echo "FOUND: $p"
+    break
+  fi
+done
 
 # macOS
-which drawio || ls /Applications/draw.io.app
+ls /Applications/draw.io.app/Contents/MacOS/draw.io 2>/dev/null
 
 # Linux
 which drawio
 ```
 
+### 步骤 2: 未找到时的处理
+
+**如果自动检测失败，必须询问用户**：
+
+```
+未检测到 draw.io 桌面版安装。请确认：
+
+1. 是否已安装 draw.io 桌面版？
+   - 下载地址: https://github.com/jgraph/drawio-desktop/releases
+   - 选择对应系统的安装包（Windows/macOS/Linux）
+
+2. 如果已安装，请提供安装目录：
+   - Windows 通常在: C:\Program Files\draw.io\ 或自定义目录
+   - macOS 通常在: /Applications/draw.io.app
+   - Linux 通常在: /usr/bin/drawio 或 /opt/draw.io/
+
+请提供 draw.io.exe (或可执行文件) 的完整路径：
+```
+
+### 步骤 3: 用户提供的路径处理
+
+用户提供的路径需要：
+1. 验证文件是否存在
+2. 转换为可用的变量格式
+3. 存储供后续使用
+
+```bash
+# 用户提供的路径示例
+DRAWIO_PATH="D:\\Programs\\drawio\\draw.io\\draw.io.exe"
+
+# 验证
+if [ -f "$DRAWIO_PATH" ]; then
+  echo "✓ 路径有效: $DRAWIO_PATH"
+  # 继续转换
+else
+  echo "✗ 路径无效，请检查"
+fi
+```
+
 ## Conversion Methods
+
+### Method 0: 使用检测到的路径
+
+检测到 draw.io 路径后，使用以下命令：
+
+```bash
+# 使用检测到的路径变量 $DRAWIO_PATH
+"$DRAWIO_PATH" -x -f png -o output.png -s 3 --transparent input.drawio
+
+# 批量转换当前目录下所有 drawio 文件
+for f in *.drawio; do
+  "$DRAWIO_PATH" -x -f png -o "${f%.drawio}.png" -s 3 --transparent "$f"
+done
+```
 
 ### Method 1: Draw.io CLI (推荐)
 
@@ -95,33 +166,25 @@ drawio -x -f svg -o output.svg input.drawio
 3. 选择 `.drawio` 文件
 4. File → Export as → PNG/SVG
 
-## Batch Conversion
+## Batch Conversion Script
 
-### Bash Script (Linux/macOS/Git Bash)
+项目提供了 Node.js 批量转换脚本：
 
 ```bash
-#!/bin/bash
-# 批量转换当前目录下所有 .drawio 文件
+# 查看帮助
+node scripts/drawio-to-png.js --help
 
-for f in *.drawio; do
-    if [ -f "$f" ]; then
-        filename=$(basename "$f" .drawio)
-        echo "Converting: $f"
-        drawio -x -f png -o "${filename}.png" -s 3 --transparent "$f"
-    fi
-done
+# 转换 docs 目录下的所有 drawio 文件
+node scripts/drawio-to-png.js docs
+
+# 指定输出目录和缩放
+node scripts/drawio-to-png.js docs ./images --scale 2
+
+# 导出为 SVG 格式
+node scripts/drawio-to-png.js docs -f svg
 ```
 
-### PowerShell Script (Windows)
-
-```powershell
-# 批量转换当前目录下所有 .drawio 文件
-Get-ChildItem *.drawio | ForEach-Object {
-    $output = $_.BaseName + ".png"
-    Write-Host "Converting: $($_.Name)"
-    & "drawio" -x -f png -o $output -s 3 --transparent $_.FullName
-}
-```
+脚本会自动检测 draw.io 安装位置，如果未安装会提示替代方案。
 
 ## Usage Examples
 
